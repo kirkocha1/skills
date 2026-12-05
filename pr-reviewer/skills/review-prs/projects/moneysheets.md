@@ -2,6 +2,8 @@
 
 **Repos:** `moneysheets/moneysheets`, `moneysheets/moneysheets_infra`
 
+**Watch:** `all` (every open PR that is not a draft and not Kirill's own)
+
 ## Stack
 A monorepo with one folder per service under `services/`:
 - `moneysheets/`: Django 5 backend, Python 3.11, Poetry, pytest with `django.test.TestCase`, RQ jobs. It syncs bank transactions from GoCardless, Quiltt and Revolut into users' Google Sheets.

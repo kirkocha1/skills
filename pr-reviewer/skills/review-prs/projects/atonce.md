@@ -2,6 +2,8 @@
 
 **Repos:** `atonce-one/atonce-service`, `atonce-one/atonce-landing`
 
+**Watch:** `requested` (only PRs that ask Kirill for a review)
+
 ## Stack
 Python backends and TypeScript frontends in the `atonce-service` monorepo; `atonce-landing` is the marketing site.
 
