@@ -44,6 +44,15 @@ When a rule says "the layer the project names" or similar, take the name from th
 
 Each rule has an ID: a prefix for its file and a number. To add a rule, put it at the end of the right file with the next free number. To add a whole area, add a file under `rules/` and a row to the table above. To add a project, copy a file in `projects/` and fill in each section. Only **Repos** and **Watch** are required; leave out a section you don't know yet, and the workflow falls back to `AGENTS.md` and the code.
 
+## Keep findings proportionate
+
+A review that asks for too much gets ignored. Check every finding against this before it goes in the report:
+
+- **It fails in a concrete way.** Name the input, the sequence of events or the line that goes wrong, or the rule the diff clearly breaks. "This could be a problem if one day..." is not a finding.
+- **The fix is the smallest one that works,** in the style the code already has: a guard, a constraint, a moved line, a deleted branch. Don't suggest new abstractions, base classes, layers, config options, generic helpers, retry frameworks or infrastructure (locks, queues, caches) when a smaller change fixes the problem. CONC-4 applies to your own suggestions too.
+- **It fits the size of the PR.** A ten-line PR gets a few comments, not twenty. Merge repeats of one issue into one comment that lists every place. Drop nits that a linter or formatter catches, and preferences that no rule covers.
+- **It belongs to this PR.** When the right fix is bigger than the PR, it goes under **To think about**, not on the diff. That covers a redesign, a migration, a change across modules, a trade-off the team has to decide, or a bug that was already there before the PR. If the PR makes such a problem worse, comment only on what the PR adds, and ask for the smallest fix to that.
+
 ## Workflow
 
 Use the GitHub MCP tools, not the `gh` CLI. In Claude Code they are named `mcp__github__<tool>`. If they are deferred, load them with ToolSearch. If the session has no `mcp__github__` server, use the tools of the same names from its other GitHub MCP server.
@@ -64,7 +73,7 @@ Use the GitHub MCP tools, not the `gh` CLI. In Claude Code they are named `mcp__
 5. Where the diff alone isn't enough, read the surrounding code with `get_file_contents` at the head SHA (`sha`), or from a local checkout that is at that SHA.
 6. Read the repo's rules from the base branch, never from the PR's own version. Call `get_file_contents` with `ref: refs/heads/<base ref>` for the root `AGENTS.md`. Do the same for the `AGENTS.md` of each directory the PR touches that has one; the profile lists those directories. Skip a file the session already loaded from a checkout of the base branch.
 7. From the table above, pick the rule files the changed files call for, and read them.
-8. Check each rule in those files against the diff. Then check the rules from step 6. Where the two disagree, follow **How the rules are organised**. Spend the effort on the rules that `AGENTS.md` says reviewers enforce, and on its "Every PR is reviewed for" list if it has one. The rules a linter enforces show up in the check runs. Then look for correctness bugs, missing error handling, security problems, and missing or weak tests. The profile's **Where bugs hide** section names the places to check hardest.
+8. Check each rule in those files against the diff. Then check the rules from step 6. Where the two disagree, follow **How the rules are organised**. Spend the effort on the rules that `AGENTS.md` says reviewers enforce, and on its "Every PR is reviewed for" list if it has one. The rules a linter enforces show up in the check runs. Then look for correctness bugs, missing error handling, security problems, and missing or weak tests. The profile's **Where bugs hide** section names the places to check hardest. Before you write a finding down, check it against **Keep findings proportionate**.
 9. Write the report in the format below.
 10. Draft the review on the PR, as **Draft the review** describes. Skip this step when Kirill is the PR's author or the PR is closed or merged.
 
@@ -82,7 +91,8 @@ Put the findings on the PR as Kirill's pending review. Only he sees a pending re
    - The line must be inside a diff hunk.
    - A range also takes `startLine` and `startSide`.
    - A finding about a whole file takes `subjectType: FILE` and no line.
-5. A finding with no place in the diff stays in the report under **For the review summary**, worded the same way, for Kirill to paste when he submits. Findings of this kind include PR-1 to PR-3 and a missing test.
+5. Never draft the items under **To think about**. They are for Kirill to decide on, not for the author to fix in this PR.
+6. A finding with no place in the diff stays in the report under **For the review summary**, worded the same way, for Kirill to paste when he submits. Findings of this kind include PR-1 to PR-3 and a missing test.
 
 Write each comment the way Kirill writes to a teammate. Use the first person, and give the problem and the fix in one to three sentences. Add a `suggestion` block when the fix is a few lines. Leave out the rule IDs from these files, because the author has never seen them. When the rule comes from the repo, name the `AGENTS.md` section. For a finding that disagrees with `AGENTS.md`, start the comment with what `AGENTS.md` allows, then say what you'd prefer and why, for example: "AGENTS.md allows `get_instance()` singletons, but I'd inject this through the constructor so the test can pass a fake."
 
@@ -98,7 +108,7 @@ Write each comment the way Kirill writes to a teammate. Use the first person, an
 
 **Scope:** One task: <the task> / Several tasks: <task 1 (files)>, <task 2 (files)>, with the suggested split.
 
-**Verdict:** Ready to look at / Needs changes first.
+**Verdict:** Ready to look at / Needs changes first. Items under **To think about** don't change the verdict.
 
 **Rule violations**
 - [DB-1] path/to/file.py:42: what's wrong, and what it should be instead.
@@ -111,6 +121,9 @@ Write each comment the way Kirill writes to a teammate. Use the first person, an
 
 **Other issues** (bugs, security, missing tests)
 - path:line: the issue.
+
+**To think about** (complex issues and possible follow-ups, not for this PR)
+- <the issue>: the concrete way it fails, and whether this PR caused it, made it worse, or only touches that code. One or two ways to fix it, with a rough sense of the cost. The follow-up you suggest: an issue to open, a question for the author, a spike, or "accept the risk".
 
 **Where to look first:** the one to three files or spots that matter most.
 
