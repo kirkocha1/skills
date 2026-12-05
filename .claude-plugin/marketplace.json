@@ -1,0 +1,16 @@
+{
+  "name": "kirkocha1-skills",
+  "owner": {
+    "name": "Kirill Kochnev"
+  },
+  "metadata": {
+    "description": "Kirill's Claude Code plugins and skills."
+  },
+  "plugins": [
+    {
+      "name": "pr-reviewer",
+      "source": "./pr-reviewer",
+      "description": "Pre-reviews the pull requests Kirill is asked to review, against his generic review rules, the project's profile, and the repo's AGENTS.md, and drafts the findings as his pending review."
+    }
+  ]
+}
